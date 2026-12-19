@@ -1,10 +1,16 @@
 // Web cihaz bildirimleri: Service Worker + Web Push (VAPID).
 // Abonelik Supabase'e kaydedilir; sunucu zamanlayıcısı uygulama kapalıyken de push gönderir.
+import Constants from 'expo-constants';
+
 import { supabase } from '@/lib/supabase';
 
 import type { DeviceContext, DeviceStatus, EnableResult } from './types';
 
 const VAPID_PUBLIC_KEY = process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY;
+
+// Site bir alt yolda yayınlanabilir (ör. GitHub Pages: /gift-memory); SW yolu ona göre kurulur.
+const BASE = (Constants.expoConfig?.experiments?.baseUrl ?? '').replace(/\/$/, '');
+const SW_SCOPE = `${BASE}/`;
 
 export function configureNotifications() {}
 
@@ -29,7 +35,7 @@ export async function getDeviceStatus({ session }: DeviceContext): Promise<Devic
   if (session.mode !== 'supabase') return 'needs-server';
   if (Notification.permission === 'denied') return 'denied';
   if (!VAPID_PUBLIC_KEY) return 'needs-vapid';
-  const registration = await navigator.serviceWorker.getRegistration('/');
+  const registration = await navigator.serviceWorker.getRegistration(SW_SCOPE);
   const subscription = await registration?.pushManager.getSubscription();
   return subscription && Notification.permission === 'granted' ? 'enabled' : 'available';
 }
@@ -41,7 +47,7 @@ export async function enableDeviceNotifications(ctx: DeviceContext): Promise<Ena
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return { status: 'denied' };
 
-  const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  const registration = await navigator.serviceWorker.register(`${BASE}/sw.js`, { scope: SW_SCOPE });
   await navigator.serviceWorker.ready;
   const subscription =
     (await registration.pushManager.getSubscription()) ??
