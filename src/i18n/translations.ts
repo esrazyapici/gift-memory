@@ -261,6 +261,8 @@ const tr = {
     people: 'Kişiler',
     notifications: 'Bildirimler',
     lists: 'Hediye listeleri',
+    sampleHint: 'Önce uygulamayı tanımak ister misiniz? Hazır örnek kişiler, özel günler, anılar, hediyeler ve bir liste ekleyelim. İstediğiniz zaman silebilirsiniz.',
+    sampleButton: 'Örnek verilerle keşfet',
   },
   notifications: {
     title: 'Bildirimler',
@@ -550,6 +552,8 @@ const en: Translation = {
     people: 'People',
     notifications: 'Notifications',
     lists: 'Gift lists',
+    sampleHint: 'Want to explore first? We can add sample people, special days, memories, gifts and a list. You can delete them anytime.',
+    sampleButton: 'Explore with sample data',
   },
   notifications: {
     title: 'Notifications',

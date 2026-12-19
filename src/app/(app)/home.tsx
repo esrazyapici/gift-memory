@@ -20,6 +20,7 @@ import {
 import { LanguageSwitch } from '@/components/welcome/language-switch';
 import { Brand } from '@/constants/theme';
 import { authService } from '@/data/auth-service';
+import { loadSampleData } from '@/data/seed';
 import type { GiftIdea, Person } from '@/data/types';
 import { todayISO } from '@/domain/dates';
 import { upcomingOccasions, type UpcomingOccasion } from '@/domain/occasions';
@@ -38,10 +39,13 @@ type Data = {
 };
 
 export default function HomeScreen() {
-  const { t } = useLanguage();
-  const { session, people, occasions, giftIdeas, gifts, notifications } = useAuthedSession();
+  const { t, language } = useLanguage();
+  const repos = useAuthedSession();
+  const { session, people, occasions, giftIdeas, gifts, notifications } = repos;
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState(false);
+  const [seeding, setSeeding] = useState(false);
+  const [seedError, setSeedError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(false);
@@ -166,6 +170,29 @@ export default function HomeScreen() {
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>{t.people.empty}</Text>
               <Text style={styles.emptyHint}>{t.people.emptyHint}</Text>
+              <View style={styles.sample}>
+                <Text style={styles.emptyHint}>{t.home.sampleHint}</Text>
+                <Button
+                  label={t.home.sampleButton}
+                  variant="secondary"
+                  loading={seeding}
+                  onPress={async () => {
+                    setSeeding(true);
+                    setSeedError(null);
+                    try {
+                      await loadSampleData(repos, language, todayISO());
+                      await load();
+                    } catch {
+                      // Yarıda kalan örnek veriler kişi silinerek temizlenebilir; yeniden yükle
+                      setSeedError(t.common.genericError);
+                      await load();
+                    } finally {
+                      setSeeding(false);
+                    }
+                  }}
+                />
+                <FormError message={seedError} />
+              </View>
             </View>
           ) : (
             <View style={styles.list}>
@@ -238,6 +265,7 @@ const styles = StyleSheet.create({
     borderColor: Brand.champagne,
   },
   emptyTitle: { fontSize: 17, color: Brand.ink, fontWeight: '600', textAlign: 'center' },
+  sample: { alignSelf: 'stretch', gap: 10, marginTop: 12 },
   emptyHint: { fontSize: 14, color: Brand.inkSoft, textAlign: 'center', lineHeight: 20 },
   footer: { marginTop: 'auto', paddingTop: 16, gap: 8 },
 });
