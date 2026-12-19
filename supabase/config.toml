@@ -1,0 +1,6 @@
+# Supabase CLI ayarları (yalnızca bu proje için gerekenler)
+project_id = "gift-memory"
+
+[functions.send-reminders]
+# Zamanlayıcı secret key ile çağırır; fonksiyon anahtarı kendisi doğrular.
+verify_jwt = false

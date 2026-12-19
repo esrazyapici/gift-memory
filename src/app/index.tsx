@@ -1,98 +1,177 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { GiftMemoryLogo } from '@/components/welcome/gift-memory-logo';
+import { LanguageSwitch } from '@/components/welcome/language-switch';
+import { Brand, Fonts } from '@/constants/theme';
+import { useLanguage } from '@/i18n/language-context';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+export default function WelcomeScreen() {
+  const { t } = useLanguage();
 
-export default function HomeScreen() {
+  const handleCreateAccount = () => router.push('/sign-up');
+  const handleSignIn = () => router.push('/sign-in');
+
   return (
-    <ThemedView style={styles.container}>
+    <View style={styles.root}>
+      <StatusBar style="dark" />
+
+      {/* Yumuşak, katmanlı arka plan ışıltıları */}
+      <View pointerEvents="none" style={[styles.glow, styles.glowTop]} />
+      <View pointerEvents="none" style={[styles.glow, styles.glowBottom]} />
+
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
+          <View style={styles.content}>
+            <Animated.View entering={FadeInDown.duration(500)} style={styles.topBar}>
+              <LanguageSwitch />
+            </Animated.View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+            <Animated.View entering={FadeInDown.delay(120).duration(700)} style={styles.hero}>
+              <GiftMemoryLogo />
+              <Text style={styles.tagline}>{t.welcome.tagline}</Text>
+              <Text style={styles.description}>{t.welcome.description}</Text>
+            </Animated.View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+            <Animated.View entering={FadeInUp.delay(300).duration(700)} style={styles.actions}>
+              <Pressable
+                onPress={handleCreateAccount}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+                <Text style={styles.primaryLabel}>{t.welcome.createAccount}</Text>
+              </Pressable>
 
-        {Platform.OS === 'web' && <WebBadge />}
+              <Pressable
+                onPress={handleSignIn}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>
+                <Text style={styles.secondaryLabel}>{t.welcome.signIn}</Text>
+              </Pressable>
+
+              <Text style={styles.footer}>{t.welcome.footer}</Text>
+            </Animated.View>
+          </View>
+        </ScrollView>
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: Brand.cream,
+    overflow: 'hidden',
+  },
+  glow: {
+    position: 'absolute',
+    borderRadius: 9999,
+  },
+  glowTop: {
+    width: 520,
+    height: 520,
+    top: -260,
+    alignSelf: 'center',
+    backgroundColor: Brand.ivory,
+    opacity: 0.9,
+  },
+  glowBottom: {
+    width: 460,
+    height: 460,
+    bottom: -300,
+    right: -160,
+    backgroundColor: Brand.creamDeep,
+    opacity: 0.7,
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
+  scroll: {
+    flexGrow: 1,
+    alignItems: 'center',
+  },
+  content: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 440,
+    paddingHorizontal: 28,
+    paddingTop: 12,
+    paddingBottom: 28,
+  },
+  topBar: {
+    alignItems: 'flex-end',
+  },
+  hero: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    paddingVertical: 48,
+    gap: 18,
   },
-  title: {
+  tagline: {
+    marginTop: 14,
+    fontFamily: Fonts?.serif,
+    fontStyle: 'italic',
+    fontSize: 20,
+    color: Brand.gold,
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+  description: {
+    fontSize: 15,
+    lineHeight: 23,
+    color: Brand.inkSoft,
+    textAlign: 'center',
+    maxWidth: 320,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  actions: {
+    gap: 14,
+  },
+  primaryButton: {
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Brand.ink,
+    shadowColor: Brand.ink,
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
+  },
+  primaryLabel: {
+    color: Brand.ivory,
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+  },
+  secondaryButton: {
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Brand.champagneDeep,
+    backgroundColor: Brand.ivory,
+  },
+  secondaryLabel: {
+    color: Brand.ink,
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+  },
+  pressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.99 }],
+  },
+  footer: {
+    marginTop: 10,
+    textAlign: 'center',
+    fontSize: 12,
+    letterSpacing: 1.2,
+    color: Brand.inkSoft,
+    opacity: 0.8,
   },
 });

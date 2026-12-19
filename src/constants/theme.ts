@@ -26,6 +26,21 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+/**
+ * Gift Memory marka paleti — krem, ivory ve şampanya tonları.
+ */
+export const Brand = {
+  ivory: '#FFFDF7',
+  cream: '#F8F2E6',
+  creamDeep: '#EFE5D3',
+  champagne: '#D9C29A',
+  champagneDeep: '#B89968',
+  gold: '#A8875A',
+  ink: '#3B3128',
+  inkSoft: '#7A6C5D',
+  line: '#E6D9C2',
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
